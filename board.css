@@ -1,0 +1,1220 @@
+/* Al-Rimal Duel — perspective board skin.
+ *
+ * Loaded after css/style.css and scoped to .table.bd, so the board's own visual
+ * language (lit play lanes vs dark pile docks, the projected mat, the centre
+ * band) never leaks into the rest of the dialogs or the deck builder.
+ * Every colour comes from js/board-theme.js as a --bd-* custom property.
+ */
+
+/* ---------------- the stage ---------------- */
+.table.bd {
+  position: relative;
+  display: block;
+  padding: 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(122, 168, 255, 0.18);
+  background:
+    radial-gradient(900px 420px at 50% -10%, rgba(58, 78, 170, 0.35), transparent 62%),
+    radial-gradient(700px 380px at 50% 115%, rgba(20, 30, 90, 0.5), transparent 65%),
+    linear-gradient(180deg, var(--bd-bg-far), #0b0f28 55%, var(--bd-bg-far));
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.bd .bd-stage { position: relative; }
+.bd .bd-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; overflow: visible; pointer-events: none;
+}
+
+/* ---------------- zones ---------------- */
+/* The row wrapper covers the whole stage so its percentage children can use
+ * the stage as a reference. It must not eat clicks: the opponents' pile docks
+ * sit below it in paint order, and a wrapper with pointer-events would swallow
+ * every tap meant for them. Zones opt back in on their own. */
+.bd .bd-rows,
+.bd .bd-extra { pointer-events: none; }
+
+.bd .zone {
+  position: absolute;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: var(--bd-clip, none);
+  -webkit-clip-path: var(--bd-clip, none);
+  pointer-events: auto;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+.bd .zone::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.bd .zone.occupied { border: 0; }
+.bd .zone.placeable {
+  background: rgba(240, 160, 75, 0.14);
+  box-shadow: inset 0 0 0 2px rgba(240, 160, 75, 0.9), inset 0 0 26px rgba(240, 160, 75, 0.35);
+  cursor: pointer;
+}
+.bd .zone.placeable:hover { background: rgba(240, 160, 75, 0.22); }
+.bd .zone.targetable,
+.bd .zone.attack-target {
+  background: rgba(224, 96, 90, 0.16);
+  box-shadow: inset 0 0 0 2px rgba(224, 96, 90, 0.9), inset 0 0 26px rgba(224, 96, 90, 0.4);
+  cursor: crosshair;
+  animation: bdTargetPulse 1.2s ease-in-out infinite;
+  border: 0;
+}
+.bd .zone.attack-target::after { content: none; }
+@keyframes bdTargetPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(224, 96, 90, 0.55), inset 0 0 14px rgba(224, 96, 90, 0.25); }
+  50% { box-shadow: inset 0 0 0 2px rgba(224, 96, 90, 1), inset 0 0 30px rgba(224, 96, 90, 0.5); }
+}
+.bd .zone.attacker-selected {
+  transform: none;
+  box-shadow: inset 0 0 0 2px var(--bd-ink), inset 0 0 28px rgba(201, 209, 255, 0.4);
+}
+.bd .zone.dimmed { opacity: 0.5; }
+
+/* the Extra Monster Zone carries the same amber lane styling as a monster zone */
+.bd .zone.extra {
+  background: rgba(240, 160, 75, 0.09);
+  box-shadow: inset 0 0 0 1.5px rgba(240, 160, 75, 0.6), inset 0 0 22px rgba(240, 160, 75, 0.18);
+  border: 0;
+}
+.bd .zone.extra.callable {
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(240, 160, 75, 0.95), inset 0 0 26px rgba(240, 160, 75, 0.35);
+  animation: bdExtraCall 2.4s ease-in-out infinite;
+}
+@keyframes bdExtraCall {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(240, 160, 75, 0.9), inset 0 0 18px rgba(240, 160, 75, 0.22); }
+  50% { box-shadow: inset 0 0 0 2px rgba(255, 200, 140, 1), inset 0 0 30px rgba(240, 160, 75, 0.5); }
+}
+/* An empty Extra Zone keeps a dashed rim so it reads as the extra slot.
+   Nothing is written inside it: the slot announces itself with the rim, and
+   the Extra Deck pile beside the field carries the count. */
+.bd .zone.extra.empty-extra {
+  border: 1px dashed rgba(240, 160, 75, 0.45);
+}
+.bd .zone.extra.callable::after { content: none; }
+
+/* ---------------- lane route pips ---------------- */
+/* one lane, three pips: the whole point of the system is that the player can
+   see a lane filling up without reading the log */
+.bd .zone .lane-route {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  gap: 3.5px;
+  padding: 2.5px 5px;
+  border-radius: 999px;
+  background: rgba(3, 8, 22, 0.94);
+  box-shadow: inset 0 0 0 1px rgba(130, 170, 230, 0.38), 0 1px 3px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.bd .zone .lane-route i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(205, 222, 255, 0.3);
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.55);
+}
+.bd .zone[data-route='1'] .lane-route i:nth-child(-n+1),
+.bd .zone[data-route='2'] .lane-route i:nth-child(-n+2),
+.bd .zone[data-route='3'] .lane-route i:nth-child(-n+3) {
+  background: #8fd0ff;
+  box-shadow: 0 0 5px rgba(143, 208, 255, 0.85);
+}
+.bd .zone[data-route='3'] .lane-route i:nth-child(-n+3) {
+  background: #ffcf8a;
+  box-shadow: 0 0 6px rgba(255, 190, 110, 0.95);
+}
+.bd .zone.route-ready .lane-route {
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 130, 0.6), 0 0 10px rgba(255, 190, 110, 0.35);
+  animation: bdRouteReady 2.6s ease-in-out infinite;
+}
+@keyframes bdRouteReady {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 200, 130, 0.45), 0 0 6px rgba(255, 190, 110, 0.2); }
+  50% { box-shadow: inset 0 0 0 1px rgba(255, 224, 170, 0.85), 0 0 14px rgba(255, 190, 110, 0.5); }
+}
+/* a lane that just gained route flashes so the gain is noticed */
+.bd .zone.fx-route .lane-route { box-shadow: 0 0 0 1px rgba(143, 208, 255, 0.9), 0 0 16px rgba(143, 208, 255, 0.7); }
+
+/* lane tags: keep them small and engraved */
+.bd .zone::before {
+  content: attr(data-lane);
+  position: absolute; left: 3px; top: 3px; z-index: 4;
+  font: 800 6.5px/1 "Segoe UI", system-ui, sans-serif;
+  padding: 1px 3px; border-radius: 3px;
+  background: rgba(4, 8, 24, 0.55);
+  color: rgba(190, 208, 255, 0.5);
+  pointer-events: none;
+}
+/* nothing is written inside the Extra Zone at all: the base sheet's "EXTRA"
+   caption is switched off here, as is the lane-number chip */
+.bd .zone.extra::before,
+.bd .zone.extra::after { content: none; }
+
+/* ---------------- duelist plates, inside the board frame ---------------- */
+/* the player's profile is twice the size of the compact opponent plate */
+.bd .bd-hud {
+  position: absolute;
+  z-index: 9;
+  width: clamp(104px, 16%, 170px);
+  pointer-events: none;
+}
+/* the plate keeps clear of the field corner: its left edge starts past the
+     mat's top-right corner, whatever the board measures */
+.bd .bd-hud-player { width: min(24.2%, 246px); }
+.bd .bd-hud-ai { left: 1.2%; top: 2.2%; }
+.bd .bd-hud-player { right: 1.2%; bottom: 2.2%; }
+.bd .bd-hud .duelist {
+  width: 100%;
+  padding: 5px 8px 5px 6px;
+  gap: 7px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(12, 24, 52, 0.94), rgba(6, 11, 26, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.bd .bd-hud .portrait { width: 28px; height: 32px; font-size: 14px; }
+.bd .bd-hud .side-name { font-size: 9px; letter-spacing: 0.1em; margin-bottom: 3px; }
+.bd .bd-hud .lp-wrap { gap: 5px; margin-top: 3px; }
+.bd .bd-hud .lp-bar { height: 5px; }
+.bd .bd-hud .lp-num { font-size: 13px; min-width: 34px; }
+.bd .bd-hud .piles { display: none; }
+.bd .bd-hud-player .duelist { padding: 9px 13px 9px 9px; gap: 11px; border-radius: 12px; }
+.bd .bd-hud-player .portrait { width: 50px; height: 56px; font-size: 24px; }
+.bd .bd-hud-player .side-name { font-size: 13px; letter-spacing: 0.06em; margin-bottom: 4px; }
+.bd .bd-hud-player .lp-wrap { gap: 8px; margin-top: 4px; }
+.bd .bd-hud-player .lp-bar { height: 8px; }
+.bd .bd-hud-player .lp-num { font-size: 21px; min-width: 50px; }
+
+/* ---------------- cards on the field ---------------- */
+/* A card keeps its own 5:7 shape inside the (landscape) lane, stood up on the
+ * lane's centre line. That is what makes the Defense Position turn readable:
+ * an upright card is portrait, a sideways one is landscape. */
+.bd .zone > .card {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: auto; height: 100%;
+  aspect-ratio: 5 / 7;
+  transform: translate(-50%, -50%);
+  border-radius: 4px;
+}
+/* a set Response is a short, wide slot: that card fills it instead */
+.bd #ai-supports .zone > .card,
+.bd #player-supports .zone > .card {
+  inset: 0;
+  width: 100%; height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+}
+.bd .zone > .card.back {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(160, 124, 240, 0.45), transparent 58%),
+    linear-gradient(150deg, #2a2350, #14122e 70%);
+  border: 1.5px solid rgba(160, 124, 240, 0.75);
+  box-shadow: inset 0 0 18px rgba(160, 124, 240, 0.25);
+}
+.bd .zone > .card.back .back-star { color: rgba(196, 176, 255, 0.9); font-size: 26cqw; }
+/* sideways, never shrunk into an upright shape: the portrait card turns on its
+ * side inside the landscape lane, face-up or still hidden */
+.bd .zone > .card.in-defense {
+  transform: translate(-50%, -50%) rotate(90deg);
+  border-radius: 3px;
+}
+.bd #ai-supports .zone > .card.in-defense,
+.bd #player-supports .zone > .card.in-defense {
+  transform: rotate(90deg);
+}
+.bd .zone > .card.spent { filter: saturate(0.6) brightness(0.86); }
+.bd .zone > .card.ready { animation: none; box-shadow: 0 0 0 1.5px rgba(240, 160, 75, 0.9), 0 0 18px rgba(240, 160, 75, 0.35); }
+.bd .def-chip {
+  left: 2px; bottom: 2px; font-size: 6px; padding: 0 2px;
+  background: rgba(63, 201, 176, 0.9); color: #06121f;
+}
+.bd .target-hint {
+  bottom: 1px; font-size: 6.5px; padding: 1px 4px; letter-spacing: 0;
+}
+
+/* ---------------- hands ---------------- */
+.bd .bd-handband { pointer-events: none; }
+.bd .hand-row {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 0; min-height: 0; flex-wrap: nowrap;
+}
+.bd .hand-row.opponent {
+  align-items: flex-start;
+  padding-top: 2%;
+  pointer-events: auto;
+  min-height: 0;
+}
+.bd .hand-row.player {
+  padding: 0; margin: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  height: 100%;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+.bd .hand-row .muted { font-size: 10px; color: var(--bd-muted); }
+.bd .hand-row.player .hand-card {
+  flex: 0 0 auto;
+  /* 14.8% is the design size; past seven cards the fan shrinks to stay inside
+     the row, which is set by js/ui.js as --bd-hand-n */
+  width: min(14.8%, calc(92% / var(--bd-hand-n, 5)));
+  margin-left: -2.4%;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--bd-rot, 0deg)) translateY(var(--bd-arc, 0px));
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+}
+.bd .hand-row.player .hand-card:first-child { margin-left: 0; }
+.bd .hand-row.player .hand-card:hover {
+  transform: rotate(var(--bd-rot, 0deg)) translateY(calc(var(--bd-arc, 0px) - 12px)) scale(1.06);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.7);
+}
+.bd .hand-row.player .hand-card.selected {
+  transform: rotate(var(--bd-rot, 0deg)) translateY(calc(var(--bd-arc, 0px) - 14px));
+  box-shadow: 0 0 0 2px var(--bd-hand), 0 16px 30px rgba(0, 0, 0, 0.7);
+}
+.bd .hand-row.player .hand-card.illegal { opacity: 0.5; }
+
+/* ---------------- exchange: pick two cards out of hand ---------------- */
+.bd .hand-row.player .hand-card.tradeable {
+  outline: 1px dashed rgba(240, 190, 120, 0.5);
+  outline-offset: 1px;
+}
+.bd .hand-row.player .hand-card.trade-picked {
+  transform: rotate(var(--bd-rot, 0deg)) translateY(calc(var(--bd-arc, 0px) - 16px));
+  box-shadow: 0 0 0 2px rgba(240, 176, 96, 0.95), 0 0 18px rgba(240, 176, 96, 0.45),
+    0 16px 30px rgba(0, 0, 0, 0.7);
+}
+.bd .hand-row.player .hand-card.trade-call {
+  box-shadow: 0 0 0 2px rgba(143, 208, 255, 0.9), 0 0 16px rgba(143, 208, 255, 0.35),
+    0 8px 18px rgba(0, 0, 0, 0.55);
+}
+.bd .hand-row.opponent .mini-back {
+  flex: 0 0 auto;
+  width: min(4.1%, calc(32% / var(--bd-hand-n, 5))); height: auto;
+  aspect-ratio: 5 / 7;
+  margin-left: -1.2%;
+  border-radius: 3px;
+  border: 1px solid rgba(160, 176, 255, 0.45);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(160, 176, 255, 0.3) 0 16%, transparent 17%),
+    repeating-linear-gradient(45deg, #1a2350 0 3px, #141b3e 3px 6px);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--bd-rot, 0deg)) translateY(var(--bd-arc, 0px));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.bd .hand-row.opponent .mini-back:first-child { margin-left: 0; }
+
+/* ---------------- pile docks ---------------- */
+.bd .bd-pile-row { pointer-events: none; }
+.bd .bd-pile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  container-type: inline-size;
+  color: var(--bd-deck);
+  pointer-events: auto;
+  text-align: center;
+}
+.bd .bd-pile.deck { color: var(--bd-deck); }
+.bd .bd-pile.archive { color: var(--bd-archive); }
+.bd .bd-pile.hand { color: var(--bd-hand); }
+.bd .bd-pile.extra { color: var(--bd-extra); }
+.bd .bd-pile-art {
+  position: relative;
+  width: 40%;
+  aspect-ratio: 5 / 7;
+  max-height: 62%;
+  border-radius: 3px;
+  border: 1.4px solid currentColor;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.16), rgba(8, 10, 30, 0.9) 70%);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+}
+.bd .bd-pile.extra .bd-pile-art,
+.bd .bd-pile.deck .bd-pile-art { max-height: 56%; }
+.bd .bd-pile-art::after {
+  font-size: 9cqw;
+  line-height: 1;
+  color: currentColor;
+  opacity: 0.9;
+}
+.bd .bd-pile.deck .bd-pile-art::after { content: '◇'; }
+.bd .bd-pile.archive .bd-pile-art::after { content: '○'; }
+.bd .bd-pile.hand .bd-pile-art::after { content: '▤'; }
+.bd .bd-pile.extra .bd-pile-art::after { content: '✦'; }
+.bd .bd-pile.deck .bd-pile-art {
+  box-shadow: -2px 2px 0 -1px rgba(111, 163, 255, 0.4), -4px 4px 0 -2px rgba(111, 163, 255, 0.2),
+    inset 0 0 8px rgba(0, 0, 0, 0.5);
+}
+.bd .bd-pile.extra .bd-pile-art {
+  box-shadow: -2px 2px 0 -1px rgba(160, 124, 240, 0.4), -4px 4px 0 -2px rgba(160, 124, 240, 0.2),
+    inset 0 0 8px rgba(0, 0, 0, 0.5);
+}
+.bd .bd-pile.archive .bd-pile-art {
+  background: linear-gradient(165deg, rgba(215, 122, 154, 0.35), rgba(20, 10, 30, 0.9) 70%);
+}
+.bd .bd-pile-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 9px;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: rgba(3, 6, 18, 0.92);
+  border: 1px solid currentColor;
+  color: var(--bd-pile-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.bd .bd-pile-count b {
+  font: 800 12cqw/1.15 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 8px currentColor;
+}
+.bd .bd-pile-num {
+  font: 800 13cqw/1 "Segoe UI", system-ui, sans-serif;
+  color: var(--bd-pile-ink);
+  margin-left: 2px;
+}
+.bd .bd-pile-label {
+  font: 700 11cqw/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bd-pile-muted);
+  white-space: nowrap;
+}
+.bd .bd-pile-row.ai .bd-pile { color: var(--bd-muted); }
+
+/* ---------------- phase panel: a column alongside the board ---------------- */
+.bd-rail-col {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgba(9, 14, 36, 0.72);
+  border: 1px solid rgba(122, 168, 255, 0.18);
+  border-radius: 12px;
+  box-shadow: inset 0 0 26px rgba(20, 40, 90, 0.3), 0 14px 34px rgba(0, 0, 0, 0.34);
+  z-index: 12;
+  pointer-events: auto;
+}
+.bd-rail-col .phase-stepper { flex-direction: row; flex-wrap: wrap; width: auto; }
+.bd-rail-col .phase-stepper .step-item { flex: 0 0 auto; justify-content: center; border-radius: 999px; padding: 4px 8px; }
+
+.bd-rail-col .bd-progress {
+  font: 700 clamp(9px, 0.8vw, 12px)/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.18em;
+  color: var(--bd-muted);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+}
+.bd-rail-col .bd-progress::before {
+  content: 'المرحلة ';
+  opacity: 0.7;
+}
+.bd-rail-col .phase-stepper {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+.bd-rail-col .phase-stepper .step-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 4px 7px;
+  gap: 4px;
+  border-radius: 6px;
+  font: 700 clamp(9px, 0.76vw, 12px)/1.15 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--bd-step-idle);
+  background: rgba(8, 12, 32, 0.72);
+  border: 1px solid rgba(142, 152, 200, 0.25);
+  overflow: hidden;
+}
+.bd-rail-col .phase-stepper .step-mark { font-size: 0.85em; opacity: 0.9; flex: 0 0 auto; }
+.bd-rail-col .phase-stepper .step-label { overflow: hidden; text-overflow: ellipsis; }
+.bd-rail-col .phase-stepper .step-item.done {
+  color: var(--bd-step-done);
+  border-color: rgba(63, 201, 176, 0.55);
+  background: rgba(63, 201, 176, 0.1);
+}
+.bd-rail-col .phase-stepper .step-item.on {
+  color: #08131f;
+  background: linear-gradient(180deg, #ffc98a, var(--bd-step-active));
+  border-color: #ffd7a8;
+  box-shadow: 0 0 14px rgba(240, 160, 75, 0.55);
+  animation: bdStepPulse 1.8s ease-in-out infinite;
+}
+.bd-rail-col .phase-stepper .step-item.next {
+  color: var(--bd-step-active);
+  border-color: rgba(240, 160, 75, 0.6);
+  background: rgba(240, 160, 75, 0.08);
+  cursor: pointer;
+}
+.bd-rail-col .phase-stepper .step-item.next:hover { background: rgba(240, 160, 75, 0.22); }
+.bd-rail-col .phase-stepper .step-line {
+  width: 1px;
+  height: 6px;
+  flex: 0 0 auto;
+  margin: 0 auto;
+  background: rgba(142, 152, 200, 0.4);
+}
+.bd-rail-col .phase-stepper .step-item.done + .step-line { background: rgba(63, 201, 176, 0.55); }
+@keyframes bdStepPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(240, 160, 75, 0.35); }
+  50% { box-shadow: 0 0 20px rgba(240, 160, 75, 0.7); }
+}
+
+/* ---------------- large screens: rail beside the board, info inside it ---------------- */
+/* the opponent plate now lives on the board: brand left, turn pill centre */
+@media (min-width: 761px) {
+  .topbar > .brand { grid-column: 1; justify-self: start; }
+  .topbar > .turn-pill { grid-column: 2; justify-self: center; }
+  .topbar > .top-tools { grid-column: 3; justify-self: end; }
+}
+
+/* the duel log folds behind a button in the card-info header */
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* the head keeps its title, then the two small buttons sit together on the right */
+.side-head .side-h {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.log-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(122, 168, 255, 0.26);
+  background: rgba(10, 18, 40, 0.7);
+  color: #b8d2ee;
+  font: 700 9.5px/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.log-btn:hover { border-color: rgba(140, 190, 255, 0.5); color: #e3f0ff; }
+.log-btn[aria-expanded="true"] { border-color: rgba(240, 160, 75, 0.55); color: #f7d9b0; }
+.log-btn .log-dot {
+  display: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f0a04b;
+  box-shadow: 0 0 6px rgba(240, 160, 75, 0.9);
+}
+.log-btn.has-new .log-dot { display: block; }
+/* restart rides beside the events button, a shade quieter */
+.log-btn.ghost { color: #93a9c6; border-color: rgba(122, 168, 255, 0.16); }
+.log-btn.ghost:hover { color: #dceaf8; border-color: rgba(140, 190, 255, 0.4); }
+
+/* ---- End Turn: the last entry of the phase panel ---- */
+.rail-end {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 160, 75, 0.55);
+  background: linear-gradient(180deg, #f7c078, #e2913a);
+  color: #2a1503;
+  font: 800 9px/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.12s ease, box-shadow 0.12s ease;
+}
+.rail-end:hover:not(:disabled) { filter: brightness(1.07); box-shadow: 0 0 14px rgba(240, 160, 75, 0.4); }
+.rail-end:disabled { opacity: 0.42; cursor: default; filter: grayscale(0.5); }
+.bd .sidebar .log-wrap { display: none; }
+.bd .sidebar.log-open .log-wrap { display: flex; flex: 1 1 auto; }
+
+@media (min-width: 1000px) {
+  /* the playing frame is one row: phase panel, field, card info */
+  .table.bd {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+    padding: 8px;
+    /* the field and its info column sit as one centred group, so the spare
+       width is shared between the two ends of the frame */
+    justify-content: center;
+  }
+  /* The phase panel: its own box, set in parallel with the field.
+   * Its box and the position of every row come from js/board.js (railCss),
+   * which knows the mat's slant: rows ride that slant, so a hand-written
+   * percentage here would let a pill drift out of the drawn strip. */
+  .bd .bd-rail-col {
+    position: absolute;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    z-index: 10;
+  }
+  /* the phase panel ends with its own End Turn button */
+  .bd .bd-rail-col .rail-end {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0;
+    border-radius: 5px;
+    font-size: 9px;
+    letter-spacing: 0;
+    box-shadow: 0 4px 14px rgba(240, 160, 75, 0.26);
+    z-index: 2;
+  }
+  .bd .bd-rail-col .bd-progress {
+    position: absolute;
+    margin: 0;
+    padding: 2px 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(140, 180, 255, 0.35);
+    background: rgba(8, 14, 34, 0.95);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    font-size: 7px;
+    letter-spacing: 0.12em;
+    text-align: left;
+    color: #cfe3ff;
+  }
+  .bd .bd-rail-col .phase-stepper {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .bd .bd-rail-col .phase-stepper .step-line { display: none; }
+  /* the pills have no room for a state glyph: colour and the n/4 counter carry
+     the state instead */
+  .bd .bd-rail-col .phase-stepper .step-mark { display: none; }
+  .bd .bd-rail-col .phase-stepper .step-item {
+    position: absolute;
+    height: 20px;
+    justify-content: center;
+    border-radius: 5px;
+    padding: 0 4px;
+    font-size: 8.5px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* state reads at a glance: a teal stripe on finished steps, a dashed rim on
+     the one you can advance to, a lift on hover */
+  .bd .bd-rail-col .phase-stepper .step-item.done {
+    box-shadow: inset 3px 0 0 rgba(190, 255, 240, 0.9);
+  }
+  .bd .bd-rail-col .phase-stepper .step-item.next {
+    border-style: dashed;
+  }
+  .bd .bd-rail-col .phase-stepper .step-item.next:hover {
+    transform: translateX(2px);
+    background: rgba(240, 160, 75, 0.24);
+  }
+
+  .table.bd > .sidebar {
+    position: static;
+    flex: 0 0 285px;
+    min-width: 216px;
+    max-width: 285px;
+    padding: 8px;
+    gap: 8px;
+    border: 1px solid rgba(122, 168, 255, 0.16);
+    border-radius: 12px;
+    background: rgba(4, 10, 26, 0.42);
+    overflow: hidden;
+  }
+  .table.bd > .sidebar .preview { min-height: 0; }
+  .table.bd > .sidebar .preview-card { width: 128px; }
+  .table.bd > .sidebar .log-wrap { min-height: 0; flex: 1 1 auto; }
+  .table.bd > .sidebar .log { flex: 1 1 auto; max-height: none; min-height: 0; }
+}
+@media (max-width: 999px) {
+  main { display: flex; flex-direction: column; gap: 8px; }
+  /* the phase pills sit in a strip instead, so the drawn tab is not needed */
+  .bd .bd-phase-tab { display: none; }
+  .table.bd > .sidebar { width: auto; flex: 0 0 auto; z-index: 65; }
+  .bd .bd-stage { zoom: var(--field-zoom, 1); }
+  html.field-zoom-active,
+  html.field-zoom-active body { overflow-x: auto; }
+}
+/* ---------------- small screens: flat, readable, scroll-free ---------------- */
+@media (max-width: 759px) {
+  .table.bd { padding: 6px; border-radius: 14px; }
+  .bd .hand-row.player .hand-card {
+    width: min(var(--zone-w), calc(94% / var(--bd-hand-n, 5)));
+    margin-left: 0;
+    transform: none;
+  }
+  .bd .hand-row.player .hand-card:hover,
+  .bd .hand-row.player .hand-card.selected { transform: translateY(-6px); }
+  .bd .hand-row.opponent .mini-back {
+    width: 20px; margin-left: 3px; transform: none;
+  }
+  .bd .bd-handband { pointer-events: auto; }
+  .bd .bd-pile { position: relative; padding: 2px 4px; }
+  .bd .bd-pile-art { width: 16px; }
+  .bd .bd-pile-label { font-size: 8px; }
+  .bd .bd-pile-count b { font-size: 10px; }
+  .bd-rail-col {
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .bd-rail-col { flex-wrap: wrap; gap: 6px; }
+  .bd-rail-col .phase-stepper { flex-direction: row; flex-wrap: wrap; width: auto; gap: 4px; }
+  .bd-rail-col .phase-stepper .step-item { flex: 0 0 auto; justify-content: center; border-radius: 999px; padding: 3px 6px; }
+  .bd-rail-col .bd-progress, .bd-rail-col .phase-stepper .step-item { font-size: 9px; }
+  .bd-rail-col .phase-stepper .step-line { width: 6px; height: 1px; }
+  .bd .zone::before { font-size: 7.5px; }
+}
+
+/* Beacon marks: three pips in the plate's corner, gold when they are full */
+.bd .duelist { position: relative; }
+.bd .beacon-row {
+  position: absolute;
+  right: 9px;
+  bottom: 5px;
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+.bd .beacon-pip {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(6, 12, 28, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(140, 180, 255, 0.4);
+}
+.bd .beacon-pip.on {
+  background: linear-gradient(180deg, #ffd98f, #f0b34b);
+  box-shadow: 0 0 6px rgba(240, 196, 107, 0.85);
+}
+.bd .beacon-row.ready .beacon-pip.on { animation: bdPip 2.2s ease-in-out infinite; }
+@keyframes bdPip {
+  50% { box-shadow: 0 0 11px rgba(255, 216, 150, 1); }
+}
+
+/* Load Stack: the card on top shows what it carries, and the pair reads as one */
+.bd .field-card.loaded {
+  box-shadow: inset 0 0 0 1px rgba(240, 160, 75, 0.6), 0 0 16px rgba(240, 160, 75, 0.22);
+}
+.bd .load-badge {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  z-index: 6;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f8c581, #e2913a);
+  color: #2a1503;
+  font: 800 8px/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* an Extra Zone holds one card: keep the card's own shape in the short band */
+.bd .bd-extra > .zone > .card:not(.back) {
+  left: 50%;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  height: 92%;
+  aspect-ratio: 5 / 7;
+  transform: translate(-50%, -50%);
+}
+.bd .bd-extra > .zone > .card.in-defense {
+  transform: translate(-50%, -50%) rotate(90deg) scale(0.78);
+}
+
+/* ---------------- motion switches ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .bd .zone.targetable,
+  .bd .zone.attack-target,
+  .bd .zone.extra.callable,
+  .bd .zone.route-ready .lane-route,
+  .bd-rail-col .phase-stepper .step-item.on { animation: none; }
+}
+body.reduce-fx .bd .zone.targetable,
+body.reduce-fx .bd .zone.attack-target,
+body.reduce-fx .bd .zone.extra.callable,
+body.reduce-fx .bd .zone.route-ready .lane-route,
+body.reduce-fx .bd-rail-col .phase-stepper .step-item.on { animation: none; }
+
+/* the footer now only carried the two actions, so it is gone once empty */
+.bottombar:not(:has(.duelist)) { display: none; }
+
+/* ---------------- board sizing: give the mat most of the window ---------------- */
+@media (min-width: 760px) {
+  #app { padding: 4px 10px 6px; }
+  .bottombar { justify-content: center; }
+  .topbar { padding: 0 2px 2px; }
+  .duelist { padding: 5px 10px; gap: 8px; }
+  .duelist .portrait { width: 36px; height: 36px; }
+  .bottombar { padding: 2px 8px; }
+  .bottombar .duelist { padding: 4px 10px; }
+  .bottombar .duelist .portrait { width: 34px; height: 34px; }
+}
+
+/* ---------------- pile records: the Archive and the Extra Deck ---------------- */
+/* Both docks open their contents. The Deck does not: its order is the one
+   thing a player must not be able to read. */
+.bd .bd-pile[data-pile="archive"],
+.bd .bd-pile[data-pile="extra"] {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: filter 0.14s ease, box-shadow 0.14s ease;
+}
+.bd .bd-pile[data-pile="archive"]:hover,
+.bd .bd-pile[data-pile="extra"]:hover,
+.bd .bd-pile[data-pile="archive"]:focus-visible,
+.bd .bd-pile[data-pile="extra"]:focus-visible {
+  outline: none;
+  filter: brightness(1.28);
+  box-shadow: 0 0 0 1px rgba(240, 200, 140, 0.5), 0 0 16px rgba(240, 160, 75, 0.28);
+}
+
+.pile-view { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
+.pv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pv-head h2 { margin: 0; }
+.pv-count {
+  font: 800 10.5px/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  color: #f0c98a;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 160, 75, 0.4);
+  background: rgba(240, 160, 75, 0.1);
+  white-space: nowrap;
+}
+.pv-note { margin: 0; font-size: 11.5px; line-height: 1.55; }
+.pv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(3, 7, 20, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(110, 140, 210, 0.16);
+}
+.pv-grid .pv-card {
+  position: relative;
+  width: 100%;
+  cursor: pointer;
+}
+.pv-grid .pv-card:hover { transform: translateY(-2px); }
+.pv-grid .pv-empty { grid-column: 1 / -1; text-align: center; padding: 18px 4px; }
+
+/* ---------------- the quiet read of the table ----------------
+ * The card-info column had a long empty tail once the log folded away.
+ * These are the numbers a duelist checks between moves: what each side still
+ * holds, and which of this turn's moves is still open. */
+.bd .duel-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: rgba(6, 14, 32, 0.45);
+  border: 1px solid rgba(122, 168, 255, 0.16);
+}
+.bd .duel-status:empty { display: none; }
+.ds-head { display: grid; grid-template-columns: 1fr 34px 34px; gap: 6px; align-items: baseline; }
+.ds-title {
+  font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #8fb6dd;
+}
+.ds-who { font-size: 9px; color: var(--bd-muted); text-align: center; }
+.ds-rows { display: flex; flex-direction: column; }
+.ds-row {
+  display: grid; grid-template-columns: 1fr 34px 34px; gap: 6px;
+  align-items: baseline; padding: 1.5px 0;
+  font-size: 10.5px; line-height: 1.25;
+}
+.ds-row + .ds-row { border-top: 1px solid rgba(122, 168, 255, 0.07); }
+.ds-lbl { color: #9fb3ce; }
+.ds-row b {
+  text-align: center; color: #e6eefb; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ds-row b:empty { color: #3f5470; }
+.ds-foot {
+  display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+  margin-top: 3px; padding-top: 5px;
+  border-top: 1px solid rgba(122, 168, 255, 0.1);
+}
+.ds-foot-lbl { font-size: 9px; color: var(--bd-muted); }
+.ds-chip {
+  font-size: 9px; line-height: 1.3; padding: 1.5px 6px; border-radius: 999px;
+  color: #cfe6ff; background: rgba(53, 200, 255, 0.12);
+  border: 1px solid rgba(53, 200, 255, 0.28);
+  white-space: nowrap;
+}
+
+@media (min-width: 1000px) {
+  /* the reading panel earns the room it was leaving empty */
+  .table.bd > .sidebar .preview { flex: 0 0 auto; }
+  .table.bd > .sidebar .preview-card { width: var(--bd-pvc, 166px); }
+  .table.bd > .sidebar .preview-text { font-size: 12px; line-height: 1.5; }
+}
+@media (max-width: 999px) {
+  .bd .duel-status { flex: 1 1 220px; }
+  .ds-row, .ds-head { grid-template-columns: 1fr 34px 34px; }
+}
+
+/* last few log lines, always in the column */
+.bd .side-feed {
+  display: flex; flex-direction: column; gap: 3px;
+  flex: 1 1 auto; min-height: 96px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(12, 24, 52, 0.62), rgba(6, 12, 28, 0.5));
+  border: 1px solid rgba(122, 168, 255, 0.2);
+  overflow: hidden;
+}
+.feed-h {
+  margin: 0 0 1px; font-size: 9px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: #8fb6dd; font-weight: 700;
+}
+.feed-list {
+  display: flex; flex-direction: column; gap: 3px;
+  overflow-y: auto; min-height: 0; flex: 1 1 auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(53, 200, 255, 0.35) transparent;
+}
+.feed-list::-webkit-scrollbar { width: 6px; }
+.feed-list::-webkit-scrollbar-thumb { background: rgba(53, 200, 255, 0.35); border-radius: 6px; }
+.feed-line {
+  margin: 0; font-size: 10.5px; line-height: 1.5; color: #b9c6dd;
+}
+.feed-line.damage { color: #ff9b82; }
+.feed-line.win { color: var(--gold-2); font-weight: 800; }
+.feed-line.response, .feed-line.technique, .feed-line.buff { color: #8fd0b4; }
+.feed-line.warn { color: #ffb35c; }
+.feed-line.destroy { color: #ff8a6a; }
+.feed-line.turn { color: #f0b825; font-weight: 800; margin-top: 2px; }
+.feed-line.heal { color: #9fe0a8; }
+.feed-empty { margin: 0; font-size: 10.5px; color: var(--bd-muted); }
+.feed-end {
+  margin: auto 0 0; padding-top: 6px;
+  font-size: 9.5px; color: #5d7492; text-align: center;
+}
+
+/* the full log takes the column when it is opened: the feed steps aside */
+.bd .sidebar.log-open .side-feed { display: none; }
+@media (max-width: 999px) {
+  .bd .side-feed { flex: 1 1 240px; min-height: 84px; max-height: 180px; }
+}
+
+/* Below 1000 px the info column sits under the field, where a single-file
+ * stack cost a lot of height. It becomes a small two-column panel instead. */
+@media (max-width: 999px) {
+  .bd .sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+  .bd .side-head,
+  .bd .preview,
+  .bd #context,
+  .bd .log-wrap { grid-column: 1 / -1; }
+  .bd .duel-status { grid-column: 1; }
+  .bd .side-feed {
+    grid-column: 2; min-height: 0; max-height: 210px; align-self: stretch;
+  }
+  .bd .sidebar.log-open .duel-status,
+  .bd .sidebar.log-open .side-feed { display: none; }
+  .bd .sidebar.log-open .log-wrap { display: flex; flex: 1 1 auto; }
+}
+
+/* the deck dock is the one pile that does not open: say so with the cursor */
+.bd .bd-pile.locked { cursor: help; }
+.bd .bd-pile.locked .bd-pile-art { opacity: 0.72; }
+
+@media (max-width: 620px) {
+  .bd .sidebar { grid-template-columns: minmax(0, 1fr); }
+  .bd .duel-status,
+  .bd .side-feed { grid-column: 1 / -1; }
+}
+
+/* When the window is short on width the field is capped by width, which leaves
+ * a band of empty page under the table. Centre the frame in the window instead
+ * of stacking it against the top. */
+@media (min-width: 1000px) {
+  #app {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100vh;
+  }
+  main { flex: 1 1 auto; align-items: center; }
+}
+
+/* the duel log as a phone sheet */
+.log-view { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.lv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lv-head h2 { margin: 0; }
+.lv-count { font-size: 10.5px; color: var(--muted); }
+.lv-list {
+  display: flex; flex-direction: column; gap: 4px;
+  max-height: min(58vh, 460px); overflow-y: auto;
+  padding: 8px 10px; border-radius: 10px;
+  background: rgba(6, 14, 32, 0.55);
+  border: 1px solid rgba(122, 168, 255, 0.16);
+}
+.lv-line { margin: 0; font-size: 12px; line-height: 1.55; color: #c8d4e8; }
+.lv-line.damage { color: #ff9b82; }
+.lv-line.win { color: #ffd45e; font-weight: 800; }
+.lv-line.response, .lv-line.technique, .lv-line.buff { color: #8fd0b4; }
+.lv-line.warn { color: #ffb35c; }
+.lv-line.destroy { color: #ff8a6a; }
+.lv-line.turn { color: #f0b825; font-weight: 800; margin-top: 4px; }
+.lv-line.heal { color: #9fe0a8; }
+
+/* Phones: the info column folds away, but "what to do now" and the log are
+ * exactly what a small screen needs. The hint stays as one strip and the log
+ * moves into the floating action pair. */
+@media (max-width: 760px) {
+  /* the one-line hint sits above the field, where it is read before the tap */
+  .table.bd { display: flex; flex-direction: column; }
+  .bd .sidebar { order: -1; }
+  .bd .sidebar > #context { display: flex !important; margin: 0 0 6px; }
+  .bd #context { min-height: 0; padding: 6px 9px; font-size: 11px; line-height: 1.45; }
+  .phone-actions { flex-direction: row; gap: 6px; }
+}
+
+/* keyboard focus has to be visible on a dark table */
+.bd .zone:focus-visible,
+.bd .hand-card:focus-visible,
+.bd .bd-pile:focus-visible,
+.bd .hand-row.opponent .mini-back:focus-visible {
+  outline: 2px solid #8fd0ff;
+  outline-offset: 2px;
+}
+
+/* The info column must never push the field around. It is a flex column whose
+ * content (a big card reader) can get taller than the field; without a floor of
+ * its own the row grows, `align-items: stretch` stretches the stage, and the
+ * whole board slides down mid-duel. The column is capped to the field's height
+ * and its own blocks scroll or shrink instead. */
+@media (min-width: 1000px) {
+  .table.bd > .sidebar { min-height: 0; }
+  .table.bd > .sidebar .preview {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 46%;
+    overflow-y: auto;
+  }
+  /* With a card in it the reader turns into a row: the narrow column has
+     height to spare far less often than width, and a card beside its text
+     keeps the panel short enough to fit without scrolling. */
+  .table.bd > .sidebar .preview.has-card {
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    max-height: 58%;
+  }
+  .table.bd > .sidebar .preview.has-card .preview-card { flex: 0 0 auto; }
+  .table.bd > .sidebar .preview.has-card .preview-text {
+    flex: 1 1 118px; min-width: 0; margin: 0; text-align: right;
+  }
+  .table.bd > .sidebar .preview.has-card .preview-hint {
+    flex: 1 1 100%; margin: 0; text-align: right;
+  }
+  .table.bd > .sidebar .duel-status { flex: 0 0 auto; }
+  .table.bd > .sidebar .side-feed { min-height: 0; }
+}
+
+
+/* FIELD CARD SQUARE VISIBILITY: attack-position monsters use the whole zone */
+.bd .zone > .card.field-card:not(.in-defense) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  border-radius: 7px;
+}
+.bd .zone > .card.field-card:not(.in-defense) .card-inner {
+  inset: 0;
+  display: grid;
+  grid-template-rows: min-content minmax(0, 1fr) min-content min-content;
+  gap: 2%;
+  padding: 4%;
+}
+.bd .zone > .card.field-card:not(.in-defense) .card-top {
+  min-width: 0;
+  gap: 2%;
+}
+.bd .zone > .card.field-card:not(.in-defense) .attr-gem {
+  width: 11cqw;
+  height: 11cqw;
+  font-size: 6cqw;
+}
+.bd .zone > .card.field-card:not(.in-defense) .cname {
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  font-size: 9.5cqw;
+  line-height: 1.02;
+}
+.bd .zone > .card.field-card:not(.in-defense) .clv,
+.bd .zone > .card.field-card:not(.in-defense) .card-level {
+  display: none;
+}
+.bd .zone > .card.field-card:not(.in-defense) .card-art {
+  min-height: 0;
+  height: 100%;
+  border-radius: 3cqw;
+}
+.bd .zone > .card.field-card:not(.in-defense) .card-art svg {
+  width: 78%;
+  height: 78%;
+}
+.bd .zone > .card.field-card:not(.in-defense) .card-meta {
+  min-height: 0;
+  font-size: 6cqw;
+  line-height: 1.05;
+  gap: 1cqw;
+}
+.bd .zone > .card.field-card:not(.in-defense) .card-meta .tag {
+  font-size: 5cqw;
+  padding: 0.5cqw 1cqw;
+}
+.bd .zone > .card.field-card:not(.in-defense) .card-foot {
+  gap: 2%;
+}
+.bd .zone > .card.field-card:not(.in-defense) .stat {
+  padding: 1.2cqw 2cqw;
+  gap: 1cqw;
+}
+.bd .zone > .card.field-card:not(.in-defense) .stat i {
+  font-size: 5.8cqw;
+}
+.bd .zone > .card.field-card:not(.in-defense) .stat b {
+  font-size: 10cqw;
+}
+
+.field-projection {
+  position: absolute;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: perspective(700px) translate(-50%, -50%);
+  transform-style: preserve-3d;
+  transform-origin: 50% 78%;
+  opacity: 0;
+  animation: projectionRise 0.72s cubic-bezier(0.18, 0.8, 0.25, 1) forwards,
+    projectionHover 3.1s 0.72s ease-in-out infinite;
+}
+.field-projection::before {
+  content: '';
+  position: absolute;
+  left: 15%; right: 15%; bottom: 11%;
+  height: 8%;
+  border-radius: 50%;
+  background: var(--projection-ink, #a9efff);
+  filter: blur(7px);
+  opacity: 0.3;
+  transform: rotateX(68deg);
+}
+.field-projection svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--projection-ink, #a9efff);
+  fill: currentColor;
+  transform-style: preserve-3d;
+}
+.field-projection .cut { fill: rgba(8, 18, 37, 0.86); }
+.field-projection .projection-back {
+  color: rgba(4, 17, 38, 0.95);
+  transform: translate3d(2%, 3%, -4px) scale(1.04);
+  filter: blur(0.5px);
+}
+.field-projection .projection-mid {
+  color: rgba(44, 176, 213, 0.72);
+  transform: translate3d(1%, 1.5%, -2px) scale(1.07);
+}
+.field-projection .projection-front {
+  transform: translate3d(0, 0, 1px) scale(1.1);
+  filter: drop-shadow(0 0 1px rgba(240, 252, 255, 0.75))
+    drop-shadow(0 0 4px var(--projection-ink, #a9efff))
+    drop-shadow(0 3px 0 rgba(8, 22, 43, 0.35));
+}
+@keyframes projectionRise {
+  0% { opacity: 0; transform: perspective(700px) translate(-50%, -38%) rotateX(24deg) scale(0.82); }
+  65% { opacity: 0.84; transform: perspective(700px) translate(-50%, -52%) rotateX(-5deg) scale(1.02); }
+  100% { opacity: 0.82; transform: perspective(700px) translate(-50%, -50%) rotateX(0) scale(1); }
+}
+@keyframes projectionHover {
+  0%, 100% { transform: perspective(700px) translate(-50%, -50%) rotateY(-5deg) translateY(0); }
+  50% { transform: perspective(700px) translate(-50%, -51%) rotateY(5deg) translateY(-1px); }
+}
+body.reduce-fx .field-projection {
+  animation: none;
+  opacity: 0.82;
+  transform: perspective(700px) translate(-50%, -50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-projection { animation: none; opacity: 0.82; }
+}
