@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Al-Rimal Duel — مبارزة بطاقات نظيفة</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/card-identity.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071a18'/%3E%3Cpath d='M16 5 19.4 13.6 28 16 19.4 18.4 16 27 12.6 18.4 4 16 12.6 13.6Z' fill='%23e7c85a'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="duelist ai" id="ai-score">
+        <div class="portrait" id="ai-portrait" aria-hidden="true">&#10022;</div>
+        <div class="duelist-body">
+          <div class="side-name" id="ai-name">الخصم</div>
+          <div class="lp-wrap">
+            <div class="lp-bar"><div class="lp-fill" id="ai-lp-fill"></div></div>
+            <span class="lp-num" id="ai-lp">6000</span>
+          </div>
+        </div>
+      </div>
+
+        <div class="brand">
+          <div class="brand-mark">&#10022;</div>
+          <div class="brand-text">
+            <h1 id="brand-name">Al-Rimal Duel</h1>
+            <p id="brand-tag">مبارزة بطاقات نظيفة</p>
+          </div>
+        </div>
+
+      <div class="turn-pill" id="turn-pill">
+        <span class="tp-turn" id="turn-badge">الدور 1</span>
+        <span class="tp-sep" aria-hidden="true">&#183;</span>
+        <span class="tp-phase" id="phase-label">الدور الرئيسي 1 — دورك</span>
+      </div>
+
+      <div class="top-tools">
+        <div class="tool-row">
+          <button class="corner-btn" id="btn-settings" title="الإعدادات" aria-label="افتح الإعدادات">&#9881;</button>
+          <button class="corner-btn" id="btn-sound" title="المؤثرات الصوتية" aria-label="شغّل المؤثرات أو أطفئها">&#128266;</button>
+          <button class="profile-chip" id="profile-btn" title="الملف">
+            <span class="pc-emblem">&#10022;</span>
+            <span class="pc-name">مبارز</span>
+            <span class="pc-record">0&ndash;0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="board-col">
+        <!-- The board shell. js/board.js builds the projected mat, docks, lane
+             slots and Extra Monster Zones inside #bd-stage; js/ui.js fills the
+             slots with cards through the same ids it always used. -->
+        <section class="table bd" id="table">
+          <div class="bd-stage" id="bd-stage">
+            <!-- the phase panel stands on the field itself, along its left edge -->
+            <div class="bd-rail-col" id="bd-rail">
+              <div class="bd-progress" id="phase-progress">1 / 4</div>
+              <div class="phase-stepper" id="phase-steps" role="group" aria-label="أدوار المبارزة"></div>
+              <button id="end-turn" class="rail-end" type="button">إنهاء الدور</button>
+            </div>
+          </div>
+          <div class="card-menu" id="card-menu" hidden></div>
+          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+          <!-- card info lives inside the board frame -->
+          <aside class="sidebar" id="bd-sidebar">
+            <div class="side-head">
+              <h2 class="side-h" id="side-h">معلومات البطاقة</h2>
+              <button id="log-toggle" class="log-btn" type="button" aria-expanded="false" aria-controls="log-wrap">
+                الأحداث<span class="log-dot" aria-hidden="true"></span>
+              </button>
+              <button id="restart" class="log-btn ghost" type="button">القائمة</button>
+            </div>
+            <div class="preview" id="preview"><p class="muted">اضغط بطاقة لترى نصّها وهل يمكنك لعبها الآن.</p></div>
+            <div class="hint" id="context"></div>
+            <div class="duel-status" id="duel-status" aria-label="ملخص الطاولة"></div>
+            <div class="side-feed" id="side-feed">
+              <h3 class="feed-h">آخر الأحداث</h3>
+              <div class="feed-list" id="feed-list"></div>
+            </div>
+            <div class="log-wrap" id="log-wrap">
+              <h2>سجل المبارزة</h2>
+              <div id="log" class="log"></div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- the duelist plate is re-homed inside the board frame by js/board.js -->
+        <footer class="bottombar">
+          <div class="duelist player" id="player-score">
+            <div class="portrait" id="player-portrait" aria-hidden="true">&#10022;</div>
+            <div class="duelist-body">
+              <div class="side-name" id="player-name">أنت</div>
+              <div class="lp-wrap">
+                <div class="lp-bar"><div class="lp-fill" id="player-lp-fill"></div></div>
+                <span class="lp-num" id="player-lp">6000</span>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+    </main>
+
+    <!-- phones get the same two actions, because the sidebar folds away there -->
+    <div class="phone-actions">
+      <button id="log-phone" class="btn ghost small">السجل</button>
+      <button id="restart-phone" class="btn ghost small">القائمة</button>
+    </div>
+
+    <div class="hint-flash" id="hint-flash"></div>
+    <div class="turn-banner" id="turn-banner"></div>
+    <div class="phase-stamp" id="phase-stamp" aria-live="polite"></div>
+    <div class="window-prompt" id="window-prompt" hidden></div>
+    <div class="modal-backdrop" id="modal" hidden>
+      <div class="modal" id="modal-box"></div>
+    </div>
+    <div class="modal-backdrop" id="settings" hidden>
+      <div class="modal settings-box" id="settings-box"></div>
+    </div>
+  </div>
+
+  <script src="js/cards.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/deckbuilder.js"></script>
+  <script src="js/board-theme.js"></script>
+  <script src="js/board-layout.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
