@@ -1,0 +1,870 @@
+/* ============================================================
+   Card identity
+   Each kind of card is read before its text is: the frame, the rim,
+   the caption band and the art texture all say which kind it is.
+   Everything is sized in cqw so a 54 px lane card and a 166 px
+   preview card are the same design.
+   ============================================================ */
+
+/* ---- shared furniture ---- */
+.card .card-inner { z-index: 1; }
+
+/* the name sits on a plate, so it reads over any art */
+.card .card-top {
+  border-radius: 1.2cqw;
+  padding: 0.35cqw 0.8cqw;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 0 0 1px rgba(90, 66, 20, 0.18);
+}
+
+/* level pips: brighter, with a plate under them */
+.card .card-level i {
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #c79a26);
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.55), 0 0 3px rgba(255, 220, 120, 0.55);
+}
+
+/* stats get a hairline so the foot reads as its own bar */
+.card .card-foot {
+  border-top: 1px solid rgba(90, 66, 20, 0.16);
+  padding-top: 0.8cqw;
+}
+
+/* ---- MONSTER: parchment, attribute spine, glowing art ---- */
+.card.monster::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2.4cqw;
+  background: linear-gradient(180deg, var(--a1), var(--a2));
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.28), inset -0.6cqw 0 1.2cqw rgba(0, 0, 0, 0.22);
+  z-index: 2;
+}
+.card.monster .card-top { margin-left: 1.8cqw; }
+.card.monster .card-art {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 14px rgba(0, 0, 0, 0.55),
+    0 0 10px -2px var(--a1);
+}
+.card.monster .card-art::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 30%, transparent 38%, rgba(0, 0, 0, 0.45) 100%);
+  pointer-events: none;
+}
+
+/* ---- TECHNIQUE: emerald, double rim, woven art, banded caption ---- */
+.card.technique {
+  background: linear-gradient(155deg, #f0faf3 0%, #d4ecdd 55%, #b9dcc9 100%);
+  border-color: #2c6b51;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.card.technique::before {
+  content: "";
+  position: absolute; inset: 0.85cqw; z-index: 2;
+  border-radius: 4.5cqw;
+  border: 1px solid rgba(36, 96, 72, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+.card.technique .card-top { background: rgba(255, 255, 255, 0.45); }
+.card.technique .card-art {
+  color: #d5f6e3;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 5%, transparent 5% 11%),
+    radial-gradient(circle at 50% 26%, rgba(120, 255, 190, 0.22), transparent 62%),
+    linear-gradient(180deg, #1a5541, #0a2a20);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(0, 0, 0, 0.5);
+}
+.card.technique .card-art .cut { fill: #10382b; }
+.card.technique .card-tag {
+  background: linear-gradient(180deg, #3f9c74, #22684d);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.02em;
+}
+.card.technique .type-pip {
+  background: linear-gradient(180deg, #4bb489, #1f6a4e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- RESPONSE: bronze, dashed set rim, plated art ---- */
+.card.response {
+  background: linear-gradient(155deg, #fdf3ea 0%, #eed9c9 55%, #dfc1a9 100%);
+  border-color: #7d4f36;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.card.response::before {
+  content: "";
+  position: absolute; inset: 0.85cqw; z-index: 2;
+  border-radius: 4.5cqw;
+  border: 1px dashed rgba(125, 79, 54, 0.6);
+  pointer-events: none;
+}
+.card.response .card-art {
+  color: #ffe0b8;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 4%, transparent 4% 9%),
+    radial-gradient(circle at 50% 26%, rgba(255, 190, 130, 0.22), transparent 62%),
+    linear-gradient(180deg, #5c3626, #28150f);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(0, 0, 0, 0.55);
+}
+.card.response .card-art .cut { fill: #331a12; }
+.card.response .card-tag {
+  background: linear-gradient(180deg, #b0764a, #7a4a2c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 1px 3px rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.02em;
+}
+.card.response .type-pip { background: linear-gradient(180deg, #b0764a, #6b3f26); }
+
+/* ---- EXTRA DECK: gold and steel, a double rim, foil art ---- */
+.card.extra {
+  border-color: #e2c25f;
+  background: linear-gradient(155deg, #fdf8e4 0%, #eee0b4 55%, #dccb92 100%);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 228, 150, 0.55),
+    0 0 18px rgba(120, 210, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.card.extra::before {
+  content: "";
+  position: absolute; inset: 0.75cqw; z-index: 2;
+  border-radius: 4.5cqw;
+  box-shadow:
+    inset 0 0 0 1px rgba(122, 222, 255, 0.75),
+    inset 0 0 0 2.4px rgba(255, 214, 120, 0.6);
+  pointer-events: none;
+}
+.card.extra .card-top { background: rgba(255, 255, 255, 0.55); }
+.card.extra .card-art {
+  color: #ffeeb8;
+  background:
+    conic-gradient(from 205deg at 50% 38%,
+      rgba(140, 230, 255, 0.2), rgba(255, 214, 120, 0.24),
+      rgba(200, 160, 255, 0.16), rgba(140, 230, 255, 0.2)),
+    linear-gradient(180deg, #24445c, #0f2536);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.card.extra .card-art .cut { fill: #10283a; }
+.card.extra .card-meta .extra-tag {
+  background: linear-gradient(180deg, #e8c96a, #b8912f);
+  color: #2a1a02;
+  letter-spacing: 0;
+}
+.card.extra .cname { color: #5a4408; }
+
+/* ============================================================
+   RACE IDENTITY — Yu-Gi-Oh!-style frame materials
+   Kind says what a card does; race says what it is. Ten races wear ten
+   frame materials borrowed from the classic frame language: white/ivory
+   (Synchro-like), black (Xyz-like), purple (Fusion-like), blue (Ritual-like),
+   yellow (Normal-like), orange (Effect-like), plus green, pink, dark blue and
+   silver. A race owns the whole face — body, border, nameplate, the frame
+   around the picture and an art texture; the attribute spine is untouched, so
+   a card still carries three readable axes at once.
+   ============================================================ */
+.card.monster {
+  --r1: #e06a12; --r2: #54280a; --r3: #f3d2a6;
+  --r-ink: #241d10;
+  --r-edge: rgba(48, 26, 4, 0.45);
+  --r-art1: #10302c; --r-art2: #08201d;
+  --r-pat: none;
+}
+
+/* the whole face is the frame: the race colour runs around the nameplate and
+   the art, and a parchment text box is inset at the foot the way the classic
+   cards separate the frame from the text. The hairline keeps a white or black
+   frame from dissolving into the table. */
+.card.monster:not(.extra) {
+  border-color: var(--r1);
+  border-width: 2px;
+  background:
+    radial-gradient(circle at 28% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
+    linear-gradient(155deg, var(--r1) 0%, var(--r1) 68%, var(--r2) 100%);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px var(--r-edge);
+}
+
+/* the text box: a light panel under the meta and stats, so the numbers keep
+   their dark ink on every frame colour */
+.card.monster:not(.extra) .card-inner::before {
+  content: "";
+  position: absolute;
+  left: 2.4cqw; right: 2.4cqw;
+  top: 76%; bottom: 2.4cqw;
+  z-index: -1;
+  border-radius: 1.2cqw;
+  background: linear-gradient(180deg, #f8efdc, #e6d4b0);
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 42, 10, 0.22),
+    0 -1px 4px rgba(0, 0, 0, 0.22);
+}
+
+/* the nameplate is the bare frame colour, not a white veil over it: at 54 px
+   the plate is the largest flat area on the card, so it has to carry the race
+   hue at full strength. The ink flips per race (dark on the light frames,
+   light on the deep ones) the way the printed frames do. */
+.card.monster:not(.extra) .card-top {
+  background-color: var(--r1);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.16));
+  box-shadow:
+    inset 0 0 0 1px var(--r-edge),
+    inset 0 -0.45cqw 0 var(--r2),
+    0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.18);
+}
+.card.monster:not(.extra) .cname,
+.card.monster:not(.extra) .clv {
+  color: var(--r-ink);
+}
+.card.monster:not(.extra) .clv { background: rgba(0, 0, 0, 0.14); }
+
+/* the picture sits in a window cut from the frame: a band of the race colour
+   runs around the art, finished by a hairline in the frame's edge ink */
+.card.monster:not(.extra) .card-art {
+  margin: 0 1.3cqw;
+  background-image:
+    var(--r-pat, none),
+    radial-gradient(circle at 50% 116%, var(--r2), transparent 60%),
+    linear-gradient(180deg, var(--r-art1), var(--r-art2));
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 14px rgba(0, 0, 0, 0.55),
+    0 0 0 1px var(--r-edge),
+    0 0 10px -2px var(--r1);
+}
+
+/* bosses keep their gold rim and gold art inset on top of the race frame */
+.card.monster.boss:not(.extra) {
+  border-color: #e0c264;
+  border-width: 2.5px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(217, 182, 76, 0.55),
+    0 0 18px rgba(217, 182, 76, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.card.monster.boss:not(.extra) .card-art {
+  box-shadow:
+    inset 0 0 0 2px rgba(231, 200, 90, 0.55),
+    inset 0 0 24px rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--r-edge);
+}
+/* a boss keeps the race plate at full strength: the gold rim, gold art inset
+   and gold underline carry the rank, so the frame colour is never diluted */
+.card.monster.boss:not(.extra) .card-top {
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 66, 20, 0.35),
+    inset 0 -0.45cqw 0 #d8b96a,
+    0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.18);
+}
+
+/* the seal: a race mark stamped in the corner of the art, framed so it reads
+   as a seal and never as a second creature at preview size */
+.card.monster .race-crest {
+  position: absolute;
+  inset: auto 3% 3% auto;
+  width: 30%; height: 30%;
+  padding: 3.5%;
+  border-radius: 50%;
+  color: var(--r3);
+  opacity: 0.88;
+  pointer-events: none;
+  background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.4) 72%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 1px 4px rgba(0, 0, 0, 0.55),
+    inset 0 0 6px rgba(0, 0, 0, 0.45);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.card.monster .race-crest svg {
+  display: block; width: 100%; height: 100%;
+  fill: currentColor;
+}
+.card.monster .race-crest .cut { fill: rgba(8, 6, 4, 0.55); }
+
+/* the race name in the meta band carries the same ink */
+.card.monster .card-meta .race { color: var(--r2); font-weight: 900; }
+
+/* ---- the ten frame materials ----
+   One frame per race, in the colour language of the classic game:
+   yellow Normal, orange Effect, blue Ritual, purple Fusion, white Synchro,
+   black Xyz, dark blue Link, plus green, pink and silver. The closest pair is
+   still ~21 CIEDE2000 apart, and every pair also differs in art texture,
+   nameplate and seal, so no two races read the same at lane size. */
+/* Warrior — orange, the Effect frame: diagonal plating, a blade-cut shield */
+.card.race-warrior {
+  --r1: #e06a12; --r2: #54280a; --r3: #f3d2a6;
+  --r-ink: #241d10;
+  --r-edge: rgba(48, 26, 4, 0.5);
+  --r-art1: #3b2513; --r-art2: #140b06;
+  --r-pat: repeating-linear-gradient(118deg, rgba(255, 236, 200, 0.11) 0 5%, transparent 5% 13%);
+}
+/* Beast — yellow, the Normal frame: soft fur grain, a triple claw */
+.card.race-beast {
+  --r1: #e8c33a; --r2: #64500f; --r3: #f8ecc0;
+  --r-ink: #241d10;
+  --r-edge: rgba(52, 40, 4, 0.42);
+  --r-art1: #35311c; --r-art2: #14120a;
+  --r-pat: repeating-linear-gradient(0deg, rgba(255, 246, 196, 0.11) 0 1px, transparent 1px 9%);
+}
+/* Machine — dark blue, the Link frame: a circuit lattice, a hex housing */
+.card.race-machine {
+  --r1: #2447a8; --r2: #0f1c38; --r3: #c2d2ef;
+  --r-ink: #f2f5ff;
+  --r-edge: rgba(255, 255, 255, 0.3);
+  --r-art1: #1d2a42; --r-art2: #0a1019;
+  --r-pat: repeating-linear-gradient(60deg, rgba(150, 215, 255, 0.13) 0 1px, transparent 1px 12%),
+          repeating-linear-gradient(-60deg, rgba(150, 215, 255, 0.13) 0 1px, transparent 1px 12%),
+          repeating-linear-gradient(0deg, rgba(150, 215, 255, 0.09) 0 1px, transparent 1px 12%);
+}
+/* Plant — green: spore light in the undergrowth, a sprout */
+.card.race-plant {
+  --r1: #1f9a52; --r2: #124327; --r3: #c2ecd0;
+  --r-ink: #08160f;
+  --r-edge: rgba(255, 255, 255, 0.28);
+  --r-art1: #1a3b29; --r-art2: #08160f;
+  --r-pat: radial-gradient(circle at 20% 82%, rgba(190, 255, 150, 0.18), transparent 42%),
+          radial-gradient(circle at 82% 22%, rgba(190, 255, 150, 0.14), transparent 44%);
+}
+/* Rock — silver, the metal frame: brushed strata, a cut gem */
+.card.race-rock {
+  --r1: #a9b3c0; --r2: #474d56; --r3: #f4f6f9;
+  --r-ink: #101216;
+  --r-edge: rgba(28, 34, 42, 0.5);
+  --r-art1: #2c2f34; --r-art2: #101216;
+  --r-pat: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 7%),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 23%);
+}
+/* Aqua — blue, the Ritual frame: concentric ripples, a wave and a drop */
+.card.race-aqua {
+  --r1: #0f93d6; --r2: #0b3556; --r3: #c6e5fb;
+  --r-ink: #04121c;
+  --r-edge: rgba(255, 255, 255, 0.3);
+  --r-art1: #153a56; --r-art2: #081722;
+  --r-pat: repeating-radial-gradient(circle at 50% 115%, rgba(190, 240, 255, 0.17) 0 2px, transparent 2px 15px);
+}
+/* Winged Beast — white, the Synchro frame: a broad sheen, a swept wing */
+.card.race-winged-beast {
+  --r1: #f7f2df; --r2: #4f4a3d; --r3: #ffffff;
+  --r-ink: #241d10;
+  --r-edge: rgba(46, 42, 32, 0.55);
+  --r-art1: #2b313a; --r-art2: #10131a;
+  --r-pat: repeating-linear-gradient(112deg, rgba(255, 255, 255, 0.16) 0 6%, transparent 6% 18%),
+          radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.18), transparent 55%);
+}
+/* Reptile — purple, the Fusion frame: a vortex of scales, a scale stack */
+.card.race-reptile {
+  --r1: #9b3fd0; --r2: #3a1450; --r3: #e6d0fb;
+  --r-ink: #ffffff;
+  --r-edge: rgba(255, 255, 255, 0.28);
+  --r-art1: #2e1d43; --r-art2: #120a1c;
+  --r-pat: repeating-radial-gradient(circle at 78% 22%, rgba(240, 215, 255, 0.13) 0 3px, transparent 3px 14px);
+}
+/* Insect — pink: chitin dots, a carapace */
+.card.race-insect {
+  --r1: #e0509a; --r2: #5a1736; --r3: #ffd2e3;
+  --r-ink: #2a0716;
+  --r-edge: rgba(48, 10, 26, 0.45);
+  --r-art1: #3b1c2b; --r-art2: #170a11;
+  --r-pat: radial-gradient(circle at 18% 26%, rgba(255, 210, 230, 0.2) 0 6%, transparent 7%),
+          radial-gradient(circle at 62% 68%, rgba(255, 210, 230, 0.16) 0 5%, transparent 6%),
+          radial-gradient(circle at 84% 18%, rgba(255, 210, 230, 0.14) 0 4%, transparent 5%);
+}
+/* Pyro — black, the Xyz frame: a diamond grain over a buried ember */
+.card.race-pyro {
+  --r1: #1d1d24; --r2: #0b0b0f; --r3: #d9dae2;
+  --r-ink: #f4f4f8;
+  --r-edge: rgba(255, 255, 255, 0.32);
+  --r-art1: #292421; --r-art2: #0d0a09;
+  --r-pat: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 14px),
+          repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 14px),
+          radial-gradient(circle at 50% 112%, rgba(255, 140, 60, 0.28), transparent 60%);
+}
+
+/* the caption band of a non-monster reads as a ribbon, not a label */
+.card .card-tag {
+  display: flex; align-items: center; justify-content: center; gap: 1cqw;
+  font-size: 5cqw; font-weight: 900; letter-spacing: 0.02em;
+  border-radius: 1.2cqw; padding: 0.55cqw 0.8cqw;
+}
+
+/* ---- arriving on the field ----
+   A card's entrance is its kind: a monster rises in its attribute light, a
+   technique sweeps in, a set Response drops, an Extra Deck call lands hard. */
+/* the light the card arrives in: a burst behind it, clipped by the lane */
+.bd .zone.fx-summoned::after,
+.zone.fx-summoned::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle at 50% 58%, var(--fx-color, #e7c85a), transparent 62%);
+  box-shadow: inset 0 0 22px var(--fx-color, #e7c85a);
+  pointer-events: none;
+  animation: summonFlash 0.55s ease-out forwards;
+}
+@keyframes summonFlash {
+  0% { opacity: 0.9; transform: scale(0.72); }
+  55% { opacity: 0.4; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+.zone.fx-summoned .card {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.18, 0.9, 0.3, 1);
+  /* backwards, not both: if an animation is ever suppressed the card must rest
+     on its normal look instead of the transparent first frame */
+  animation-fill-mode: backwards;
+  animation-name: arriveMonster;
+}
+/* Keyframes move the individual transform properties (translate/scale/rotate),
+   never `transform`: a Defense card is rotated by its base transform, and an
+   animation on `transform` would erase that rotation once it finished. */
+@keyframes arriveMonster {
+  0% { opacity: 0; translate: 0 16%; scale: 0.84; filter: brightness(2.1) saturate(1.15); }
+  55% { opacity: 1; translate: 0 -4%; scale: 1.05; filter: brightness(1.22); }
+  100% { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+}
+
+.zone.fx-kind-technique .card {
+  animation-name: arriveTechnique;
+  animation-duration: 0.55s;
+}
+@keyframes arriveTechnique {
+  0% { opacity: 0; scale: 0.9; rotate: -1.6deg; filter: brightness(2.6) saturate(0.4); }
+  50% { opacity: 1; scale: 1.04; rotate: 0.4deg; filter: brightness(1.35) saturate(1.2); }
+  100% { opacity: 1; scale: 1; rotate: 0deg; filter: none; }
+}
+
+.zone.fx-kind-response .card {
+  animation-name: arriveResponse;
+  animation-duration: 0.46s;
+}
+@keyframes arriveResponse {
+  0% { opacity: 0; translate: 0 -12%; scale: 0.9; rotate: 1.5deg; filter: brightness(1.9); }
+  60% { opacity: 1; translate: 0 2%; scale: 1.02; rotate: 0deg; }
+  100% { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; filter: none; }
+}
+
+.zone.fx-kind-extra .card {
+  animation-name: arriveExtra;
+  animation-duration: 0.6s;
+}
+@keyframes arriveExtra {
+  0% { opacity: 0; scale: 0.7; filter: brightness(3) saturate(0.6) drop-shadow(0 0 18px #ffd45e); }
+  45% { opacity: 1; scale: 1.09; filter: brightness(1.6) drop-shadow(0 0 22px #ffd45e); }
+  100% { opacity: 1; scale: 1; filter: none; }
+}
+/* ---- race arrivals ----
+   Each race lands the way it moves, in three beats: an anticipation, a fast
+   arrival with overshoot, then a settle. The beats are what make the entrance
+   readable at 54 px — a single fade reads as nothing.
+   Only individual transform properties are animated, so a Defense card keeps
+   its base rotation. */
+.zone.fx-summoned[class*="fx-race-"] .card {
+  animation-duration: 0.62s;
+  animation-timing-function: cubic-bezier(0.22, 0.9, 0.28, 1);
+  animation-fill-mode: backwards;
+}
+
+/* Warrior: charge in from the side, strike the lane, rock back into line */
+.zone.fx-race-warrior .card { animation-name: arriveWarrior; animation-duration: 0.58s; }
+@keyframes arriveWarrior {
+  0% { opacity: 0; translate: -30% 0; scale: 1.04 0.94; filter: brightness(2.4) contrast(1.1); }
+  38% { opacity: 1; translate: 5% 0; scale: 0.94 1.06; filter: brightness(1.5); }
+  58% { translate: -1.5% 0; scale: 1.05 0.96; }
+  78% { translate: 0.5% 0; scale: 0.995 1.005; }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+
+/* Beast: crouch, pounce, land heavy, recover */
+.zone.fx-race-beast .card { animation-name: arriveBeast; animation-duration: 0.6s; }
+@keyframes arriveBeast {
+  0% { opacity: 0; translate: 0 24%; scale: 0.72 0.78; }
+  24% { opacity: 1; translate: 0 10%; scale: 0.88 0.82; }
+  52% { translate: 0 -16%; scale: 1.14 1.04; }
+  70% { translate: 0 5%; scale: 0.92 1.08; }
+  86% { translate: 0 -2%; scale: 1.03 0.98; }
+  100% { translate: 0 0; scale: 1; }
+}
+
+/* Machine: drop, lock, one mechanical step, settle */
+.zone.fx-race-machine .card { animation-name: arriveMachine; animation-duration: 0.54s; }
+@keyframes arriveMachine {
+  0% { opacity: 0; translate: 0 -34%; scale: 1.05; filter: brightness(2.8) saturate(0.3); }
+  40% { opacity: 1; translate: 0 0; scale: 0.95 1.05; filter: brightness(1.4); }
+  50% { translate: 0 -4%; scale: 1.02 0.98; }
+  62% { translate: 0 0; scale: 1; }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+
+/* Plant: push up out of the ground, overshoot, sway once */
+.zone.fx-race-plant .card { animation-name: arrivePlant; animation-duration: 0.66s; }
+@keyframes arrivePlant {
+  0% { opacity: 0; translate: 0 30%; scale: 0.8 1.16; filter: brightness(1.4) saturate(1.3); }
+  46% { opacity: 1; translate: 0 -6%; scale: 1.06 0.93; }
+  66% { translate: 0 2%; scale: 0.97 1.04; }
+  82% { translate: 0 -1%; scale: 1.02 0.99; }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+
+/* Rock: fall, hit, rebound, settle — the heaviest of the ten */
+.zone.fx-race-rock .card { animation-name: arriveRock; animation-duration: 0.58s; }
+@keyframes arriveRock {
+  0% { opacity: 0; translate: 0 -40%; scale: 1.02; filter: brightness(1.8); }
+  32% { opacity: 1; translate: 0 0; scale: 0.88 1.1; filter: brightness(1.3); }
+  46% { translate: 0 -5%; scale: 1.05 0.96; }
+  60% { translate: 0 2%; scale: 0.97 1.03; }
+  78% { translate: 0 -0.8%; scale: 1.01 0.995; }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+
+/* Aqua: rise through the lane with a water blur and a lateral drift */
+.zone.fx-race-aqua .card { animation-name: arriveAqua; animation-duration: 0.68s; }
+@keyframes arriveAqua {
+  0% { opacity: 0; translate: -8% 22%; scale: 0.86; filter: brightness(1.6) blur(3px); }
+  42% { opacity: 1; translate: 4% -5%; scale: 1.06; filter: brightness(1.2) blur(0); }
+  62% { translate: -2.5% 1%; scale: 0.98 1.02; }
+  82% { translate: 1% 0; scale: 1.01; }
+  100% { translate: 0 0; scale: 1; filter: none; }
+}
+
+/* Winged Beast: swoop down in an arc, flare the wings, settle */
+.zone.fx-race-winged-beast .card { animation-name: arriveWinged; animation-duration: 0.7s; }
+@keyframes arriveWinged {
+  0% { opacity: 0; translate: 30% -38%; rotate: -12deg; scale: 0.78; }
+  30% { opacity: 1; translate: 10% -14%; rotate: -5deg; scale: 0.92; }
+  58% { translate: -5% 6%; rotate: 3deg; scale: 1.08; }
+  78% { translate: 2% -2%; rotate: -1deg; scale: 0.99; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+/* Reptile: slither in on an S-curve */
+.zone.fx-race-reptile .card { animation-name: arriveReptile; animation-duration: 0.66s; }
+@keyframes arriveReptile {
+  0% { opacity: 0; translate: 30% 0; rotate: 5deg; scale: 0.9; }
+  26% { opacity: 1; translate: 10% 0; rotate: -4deg; }
+  46% { translate: -7% 0; rotate: 3deg; }
+  64% { translate: 4% 0; rotate: -2deg; }
+  82% { translate: -1.5% 0; rotate: 0.8deg; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+/* Insect: skitter in with rapid small steps */
+.zone.fx-race-insect .card { animation-name: arriveInsect; animation-duration: 0.52s; }
+@keyframes arriveInsect {
+  0% { opacity: 0; translate: -18% 10%; scale: 0.86; }
+  16% { opacity: 1; translate: 7% -4%; }
+  28% { translate: -5% 2%; }
+  40% { translate: 4% -2%; }
+  52% { translate: -3% 1%; }
+  66% { translate: 2% 0; }
+  82% { translate: -0.8% 0; }
+  100% { translate: 0 0; scale: 1; }
+}
+
+/* Pyro: ignite from a spark, bloom, flicker, settle */
+.zone.fx-race-pyro .card { animation-name: arrivePyro; animation-duration: 0.64s; }
+@keyframes arrivePyro {
+  0% { opacity: 0; scale: 0.55; filter: brightness(4.2) saturate(2) drop-shadow(0 0 26px #ff8a2a); }
+  26% { opacity: 1; scale: 1.16; filter: brightness(2.2) saturate(1.6) drop-shadow(0 0 20px #ff8a2a); }
+  42% { scale: 1.01; filter: brightness(1.15); }
+  56% { scale: 1.08; filter: brightness(1.8) saturate(1.2) drop-shadow(0 0 14px #ffb04a); }
+  76% { scale: 0.985; filter: brightness(1.05); }
+  100% { scale: 1; filter: none; }
+}
+
+/* the frame itself lights up as the monster lands: the race colour runs around
+   the rim, holds for a beat, then cools. It sits on the card, not on the zone,
+   so it is clipped to the card and cannot leak into a neighbouring lane. */
+.zone.fx-summoned[class*="fx-race-"] .card::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 4;
+  border-radius: inherit;
+  border: 1.4cqw solid var(--r1);
+  box-shadow:
+    0 0 1.6cqw var(--r1),
+    inset 0 0 1.2cqw var(--r1);
+  opacity: 0;
+  pointer-events: none;
+  animation: frameIgnite 0.66s ease-out;
+}
+@keyframes frameIgnite {
+  0% { opacity: 0; }
+  22% { opacity: 0.9; }
+  58% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+
+/* the race seal blooming behind the landing card: stamped, then dissolved */
+.fx-crest {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid; place-items: center;
+  color: #e7c85a;
+  pointer-events: none;
+  animation: crestBurst 0.78s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 10px currentColor);
+}
+.fx-crest svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.fx-crest .cut { fill: rgba(8, 6, 4, 0.5); }
+@keyframes crestBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-12deg); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(3deg); }
+  40% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.96) rotate(-1deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75) rotate(5deg); }
+}
+
+.fx-ring-late {
+  animation-delay: 0.12s;
+  animation-duration: 0.95s;
+}
+
+/* the technique sweep: a band of light crossing the card as it lands */
+.zone.fx-kind-technique::after,
+.zone.fx-kind-extra::after {
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.75) 48%, transparent 62%),
+    radial-gradient(circle, var(--fx-color, #e7c85a), transparent 70%);
+  background-size: 220% 100%, 100% 100%;
+  background-position: 130% 0, 0 0;
+  animation: summonSweep 0.6s ease-out forwards;
+}
+@keyframes summonSweep {
+  0% { opacity: 0.9; background-position: 130% 0, 0 0; }
+  100% { opacity: 0; background-position: -60% 0, 0 0; }
+}
+
+/* reduced motion: land instantly, keep only the colour flash */
+body.reduce-fx .zone.fx-summoned .card,
+body.reduce-fx .zone.fx-summoned .card::after,
+body.reduce-fx .zone.fx-summoned::after,
+body.reduce-fx .fx-ring,
+body.reduce-fx .fx-ring-late,
+body.reduce-fx .fx-crest { animation: none; }
+body.reduce-fx .zone.fx-summoned::after { opacity: 0; }
+body.reduce-fx .zone.fx-summoned .card::after { opacity: 0; }
+body.reduce-fx .fx-crest { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zone.fx-summoned .card,
+  .zone.fx-summoned .card::after,
+  .zone.fx-summoned::after,
+  .fx-ring,
+  .fx-ring-late,
+  .fx-crest { animation: none !important; }
+  .zone.fx-summoned .card::after { opacity: 0; }
+  .fx-crest { display: none; }
+}
+
+/* a corner star, so an Extra Deck card is identifiable at 54 px */
+.card.extra .kind-mark {
+  position: absolute; top: 1.1cqw; left: 1.1cqw; z-index: 5;
+  width: 9.5cqw; height: 9.5cqw; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 5.6cqw; line-height: 1; color: #3a2402;
+  background: radial-gradient(circle at 35% 30%, #fff3c0, #e0b23f 70%);
+  box-shadow: 0 0 0 0.5cqw rgba(9, 18, 34, 0.55), 0 0 1.2cqw rgba(255, 214, 120, 0.55);
+}
+
+/* The Extra Zone switches off every ::after in the base sheet (it carries no
+ * writing). The arrival burst is the one exception: a call into the extra seat
+ * must flash like any other lane. */
+.bd .zone.extra.fx-summoned::after { content: ''; }
+
+/* ---- premium finish: cleaner edges, brighter art, clearer stat plates ---- */
+.card:not(.back) {
+  border-radius: 9px;
+}
+.card.monster:not(.extra) {
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+    inset 0 0 0 3px rgba(10, 16, 25, 0.16);
+}
+.card.monster:not(.extra) .card-inner::before {
+  background: linear-gradient(180deg, #fff8e9 0%, #eee1c6 100%);
+}
+.card.monster:not(.extra) .card-top {
+  border-radius: 1.5cqw;
+  padding: 0.6cqw 1cqw;
+  box-shadow:
+    inset 0 0 0 1px var(--r-edge),
+    inset 0 -0.5cqw 0 var(--r2),
+    0 0.3cqw 0.7cqw rgba(0, 0, 0, 0.2);
+}
+.card.monster:not(.extra) .clv {
+  background: rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.card.monster:not(.extra) .attr-gem {
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    0 0 0 1px rgba(8, 14, 24, 0.3),
+    0 1px 4px rgba(0, 0, 0, 0.44);
+}
+.card.monster:not(.extra) .card-level i {
+  background: radial-gradient(circle at 35% 28%, var(--r3), var(--r1) 70%, var(--r2));
+  box-shadow: 0 0 0 0.35cqw rgba(10, 16, 25, 0.32), 0 0 0.8cqw var(--r1);
+}
+.card.monster:not(.extra) .card-art {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-image:
+    var(--r-pat, none),
+    radial-gradient(ellipse at 50% 18%, rgba(255, 255, 255, 0.12), transparent 48%),
+    radial-gradient(circle at 50% 116%, var(--r2), transparent 60%),
+    linear-gradient(180deg, var(--r-art1), var(--r-art2));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 18px rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--r-edge),
+    0 0 12px -4px var(--a1);
+}
+.card.monster:not(.extra) .card-art svg {
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 5px var(--a1));
+}
+.card.monster:not(.extra) .card-meta {
+  padding: 0.55cqw 1cqw;
+  border-radius: 1cqw;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+.card.monster:not(.extra) .card-foot {
+  border-top-color: rgba(46, 37, 22, 0.24);
+}
+.card.monster:not(.extra) .stat {
+  border: 1px solid rgba(36, 44, 54, 0.16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(219, 208, 185, 0.62));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+}
+.card.monster:not(.extra) .stat i {
+  color: #48566a;
+  opacity: 0.9;
+}
+.card.monster:not(.extra) .stat.atk b { color: #a63d32; }
+.card.monster:not(.extra) .stat.def b { color: #23657b; }
+.card.monster .race-crest {
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.55),
+    inset 0 1px 4px rgba(255, 255, 255, 0.16);
+}
+
+.card.technique {
+  border-color: #3b9a72;
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.card.technique .card-art {
+  border: 1px solid rgba(158, 255, 205, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.card.response {
+  border-color: #bd805c;
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.card.response .card-art {
+  border: 1px solid rgba(255, 218, 180, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+.card.extra {
+  border-color: #eed17a;
+  box-shadow:
+    0 7px 18px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 242, 190, 0.56),
+    0 0 16px rgba(90, 190, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+.card.extra .card-art {
+  border: 1px solid rgba(220, 241, 255, 0.38);
+}
+.card:not(.back):hover {
+  filter: saturate(1.08) brightness(1.03);
+}
+.card.hand-card:hover {
+  box-shadow: 0 0 0 1px rgba(255, 235, 180, 0.56), 0 14px 26px rgba(0, 0, 0, 0.65);
+}
+.card.hand-card.selected {
+  box-shadow: 0 0 0 2px var(--gold-2), 0 0 0 4px rgba(255, 212, 94, 0.24),
+    0 14px 26px rgba(0, 0, 0, 0.65);
+}
+.card.monster.boss.hand-card.selected {
+  box-shadow: 0 0 0 2px var(--gold-2), 0 0 0 4px rgba(255, 212, 94, 0.28),
+    0 14px 26px rgba(0, 0, 0, 0.65);
+}
+.card.extra.hand-card.selected {
+  box-shadow: 0 0 0 2px rgba(126, 222, 255, 0.9), 0 0 0 4px rgba(255, 212, 94, 0.3),
+    0 14px 26px rgba(0, 0, 0, 0.65);
+}
+
+/* ---- battlefield readability: label each face-up type and side ---- */
+.bd .zone > .card.field-card.spent,
+.bd .zone.fresh > .card.field-card {
+  filter: none;
+}
+.bd .zone[data-side="ai"] > .field-card {
+  outline: 1.5px solid rgba(255, 104, 112, 0.9);
+  outline-offset: 1px;
+  outline-style: dashed;
+}
+.bd .zone[data-side="player"] > .field-card {
+  outline: 2px double rgba(79, 205, 255, 0.95);
+  outline-offset: 1px;
+}
+.bd .field-kind {
+  position: absolute;
+  z-index: 7;
+  top: 2px;
+  right: 2px;
+  padding: 1px 3px;
+  border: 1px solid rgba(255, 242, 190, 0.85);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffe49a, #c79527);
+  color: #201704;
+  font: 900 clamp(6px, 13cqw, 10px)/1.1 "Segoe UI", Tahoma, sans-serif;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+.bd .field-kind::before {
+  content: '◇';
+  margin-inline-end: 2px;
+}
+.bd .field-kind.extra::before { content: '✦'; }
+.bd .field-kind.extra {
+  border-color: rgba(232, 214, 255, 0.9);
+  background: linear-gradient(180deg, #e5d2ff, #8b65c9);
+  color: #1b102d;
+}
+.bd .zone[data-side="ai"] .field-kind { border-color: #ff6870; }
+.bd .zone[data-side="player"] .field-kind { border-color: #4fcfff; }
+.bd .field-state {
+  position: absolute;
+  z-index: 7;
+  top: 2px;
+  left: 2px;
+  padding: 1px 3px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: #fff3d3;
+  background: rgba(15, 20, 32, 0.92);
+  font: 900 clamp(6px, 12cqw, 9px)/1.1 "Segoe UI", Tahoma, sans-serif;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.bd .field-state::before {
+  margin-inline-end: 2px;
+  font-size: 0.9em;
+}
+.bd .field-state.ready {
+  color: #ffe08a;
+  border-style: dashed;
+}
+.bd .field-state.ready::before { content: '▲'; }
+.bd .field-state.spent {
+  color: #c3ccda;
+  border-style: dotted;
+}
+.bd .field-state.spent::before { content: '✓'; }
